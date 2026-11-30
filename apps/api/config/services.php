@@ -6,6 +6,12 @@ return [
         'api_key' => env('ZENROWS_API_KEY'),
     ],
 
+    'openwebui' => [
+        'url' => env('OPENWEBUI_URL'),
+        'api_key' => env('OPENWEBUI_API_KEY'),
+        'model' => env('OPENWEBUI_MODEL'),
+    ],
+
     'supabase' => [
         'url' => env('SUPABASE_URL'),
         'jwks_url' => env('SUPABASE_JWKS_URL'),

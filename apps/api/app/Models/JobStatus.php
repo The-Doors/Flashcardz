@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** @property array{stage: string, fetched_cards?: int, total_cards?: int|null}|null $progress */
+/** @property array{stage: string, fetched_cards?: int, total_cards?: int|null, processed_chunks?: int, total_chunks?: int, generated_cards?: int}|null $progress */
 class JobStatus extends Model
 {
     /** @use HasFactory<JobStatusFactory> */

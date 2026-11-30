@@ -3,7 +3,8 @@ FROM dunglas/frankenphp:1-php8.5-bookworm
 WORKDIR /app
 
 RUN install-php-extensions pcntl pdo_pgsql mbstring zip
-RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf "upload_max_filesize=20M\npost_max_size=25M\n" > "$PHP_INI_DIR/conf.d/uploads.ini"
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 

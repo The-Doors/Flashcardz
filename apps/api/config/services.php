@@ -10,6 +10,7 @@ return [
         'url' => env('OPENWEBUI_URL'),
         'api_key' => env('OPENWEBUI_API_KEY'),
         'model' => env('OPENWEBUI_MODEL'),
+        'anthropic_workspace_id' => env('ANTHROPIC_WORKSPACE_ID'),
     ],
 
     'supabase' => [

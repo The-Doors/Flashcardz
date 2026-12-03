@@ -70,6 +70,28 @@ class GenerateFlashcardsTest extends PostgresTestCase
         Http::assertSent(fn (Request $request): bool => str_starts_with($request['messages'][1]['content'], "Material (part 2 of 2):\n\nbbb"));
     }
 
+    public function test_worker_generates_cards_through_the_claude_compatibility_endpoint(): void
+    {
+        $endpoint = 'https://api.anthropic.com/v1/chat/completions';
+        config([
+            'services.openwebui.url' => $endpoint,
+            'services.openwebui.model' => 'claude-haiku-5-5',
+            'services.openwebui.anthropic_workspace_id' => 'test-workspace',
+        ]);
+        $job = JobStatus::factory()->for($this->createUser())->create(['type' => 'ai_generation']);
+        Http::fake([$endpoint => Http::response($this->completion('{"cards":[{"front":"Cell","back":"Basic unit of life"}]}'))]);
+
+        Bus::dispatch(new GenerateFlashcards($job->id, 'Cells'));
+        $this->work();
+
+        $this->assertDatabaseHas('app.job_statuses', ['id' => $job->id, 'status' => 'completed']);
+        $this->assertDatabaseCount('app.cards', 1);
+        Http::assertSent(fn (Request $request): bool => $request->url() === $endpoint
+            && $request->hasHeader('Authorization', 'Bearer test-key')
+            && $request->hasHeader('anthropic-workspace-id', 'test-workspace')
+            && $request['model'] === 'claude-haiku-5-5' && ! isset($request['temperature']));
+    }
+
     public function test_unparseable_responses_are_retried_once_then_fail_safely(): void
     {
         $job = JobStatus::factory()->for($this->createUser())->create(['type' => 'ai_generation']);

@@ -122,18 +122,24 @@ class GenerateFlashcards
             }
         }
 
+        $url = rtrim($url, '/');
+        $endpoint = str_ends_with($url, '/chat/completions') ? $url : $url.'/api/chat/completions';
+        $isAnthropic = strcasecmp((string) parse_url($endpoint, PHP_URL_HOST), 'api.anthropic.com') === 0;
+        $workspaceId = config('services.openwebui.anthropic_workspace_id');
+        $headers = $isAnthropic && is_string($workspaceId) && trim($workspaceId) !== ''
+            ? ['anthropic-workspace-id' => trim($workspaceId)] : [];
+
         try {
             $response = Http::connectTimeout(5)->timeout(self::REQUEST_TIMEOUT_SECONDS)->withoutRedirecting()
-                ->withToken($key)->acceptJson()
-                ->post(rtrim($url, '/').'/api/chat/completions', [
+                ->withToken($key)->acceptJson()->withHeaders($headers)
+                ->post($endpoint, [
                     'model' => $model,
                     'stream' => false,
-                    'temperature' => 0.2,
                     'messages' => [
                         ['role' => 'system', 'content' => self::SYSTEM_PROMPT],
                         ['role' => 'user', 'content' => $prompt],
                     ],
-                ]);
+                ] + ($isAnthropic ? [] : ['temperature' => 0.2]));
         } catch (ConnectionException) {
             throw new FlashcardGenerationException('ai_request_failed');
         }

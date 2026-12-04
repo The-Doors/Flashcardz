@@ -23,6 +23,7 @@ import {
 	List,
 	Plus,
 	Save,
+	Sparkles,
 	Trash2,
 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
@@ -36,6 +37,7 @@ import {
 } from "../lib/api-lib";
 import { useAuth } from "../lib/auth";
 import AppLayout from "./AppLayout";
+import GenerateFlashcardsModal from "./GenerateFlashcardsModal";
 import PageLayout, { PageMessage } from "./PageLayout";
 import QuizletImportModal from "./QuizletImportModal";
 import type {
@@ -91,6 +93,7 @@ export default function CreatePage({
 	]);
 	const [submitting, setSubmitting] = useState(false);
 	const [importOpened, setImportOpened] = useState(false);
+	const [generateOpened, setGenerateOpened] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
 	// Keep track of textarea refs for Markdown toolbar insertion
@@ -284,14 +287,24 @@ export default function CreatePage({
 					</Title>
 					<Group gap={8}>
 						{!isEditing && (
-							<Button
-								variant="default"
-								disabled={submitting}
-								onClick={() => setImportOpened(true)}
-								leftSection={<Download size={16} aria-hidden="true" />}
-							>
-								Import from Quizlet
-							</Button>
+							<>
+								<Button
+									variant="default"
+									disabled={submitting}
+									onClick={() => setImportOpened(true)}
+									leftSection={<Download size={16} aria-hidden="true" />}
+								>
+									Import from Quizlet
+								</Button>
+								<Button
+									variant="default"
+									disabled={submitting}
+									onClick={() => setGenerateOpened(true)}
+									leftSection={<Sparkles size={16} aria-hidden="true" />}
+								>
+									Generate with AI
+								</Button>
+							</>
 						)}
 						<Button
 							type="submit"
@@ -521,6 +534,18 @@ export default function CreatePage({
 					</Stack>
 				)}
 			</PageLayout>
+			{!isEditing && (
+				<GenerateFlashcardsModal
+					opened={generateOpened}
+					onClose={() => setGenerateOpened(false)}
+					onGenerated={(id) =>
+						void routerNavigate({
+							to: "/sets/$setId",
+							params: { setId: String(id) },
+						})
+					}
+				/>
+			)}
 			{!isEditing && (
 				<QuizletImportModal
 					opened={importOpened}

@@ -37,6 +37,24 @@ export interface Deck {
   updated_at: string | null;
 }
 
+export interface GenerateFlashcardsRequest {
+  /**
+     * @maxLength 48000
+     * @nullable
+     */
+  notes?: string | null;
+  /**
+     * Lecture slides or notes: .txt, .md, .pdf, or .pptx, up to 20 MB.
+     * @nullable
+     */
+  file?: Blob | File | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  name?: string | null;
+}
+
 export interface ImportQuizletRequest {
   source: string;
 }
@@ -49,6 +67,9 @@ export type JobStatusProgress = {
   fetched_cards?: number;
   /** @nullable */
   total_cards?: number | null;
+  processed_chunks?: number;
+  total_chunks?: number;
+  generated_cards?: number;
 } | null;
 
 export interface JobStatus {
@@ -325,26 +346,55 @@ export const DecksCommunitySort = {
   cards: 'cards',
 } as const;
 
-export type DecksCommunity200Links = {[key: string]: unknown};
+export type DecksCommunity200LinksItem = {
+  /** @nullable */
+  url: string | null;
+  label: string;
+  active: boolean;
+};
 
 export type DecksCommunity200 = {
+  /** @minimum 1 */
   current_page: number;
-  data: string;
-  first_page_url: string;
+  data: Deck[];
   /** @nullable */
+  first_page_url: string | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
   from: number | null;
-  last_page: string;
-  last_page_url: string;
-  links: DecksCommunity200Links;
-  next_page_url: string;
   /** @nullable */
+  last_page_url: string | null;
+  /** @minimum 1 */
+  last_page: number;
+  /** Generated paginator links. */
+  links: DecksCommunity200LinksItem[];
+  /** @nullable */
+  next_page_url: string | null;
+  /**
+     * Base path for paginator generated URLs.
+     * @nullable
+     */
   path: string | null;
+  /**
+     * Number of items shown per page.
+     * @minimum 0
+     */
   per_page: number;
   /** @nullable */
   prev_page_url: string | null;
-  /** @nullable */
+  /**
+     * Number of the last item in the slice.
+     * @minimum 1
+     * @nullable
+     */
   to: number | null;
-  total: string;
+  /**
+     * Total number of items being paginated.
+     * @minimum 0
+     */
+  total: number;
 };
 
 export type DecksIndexParams = {
@@ -1287,6 +1337,76 @@ export const decksCopy = async (deck: number, options?: RequestInit): Promise<de
 
   const data: decksCopyResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as decksCopyResponse
+}
+
+
+
+export type flashcardsGenerateResponse202 = {
+  data: JobStatus
+  status: 202
+}
+
+export type flashcardsGenerateResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type flashcardsGenerateResponse403 = {
+  data: AuthorizationExceptionResponse
+  status: 403
+}
+
+export type flashcardsGenerateResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type flashcardsGenerateResponseSuccess = (flashcardsGenerateResponse202) & {
+  headers: Headers;
+};
+export type flashcardsGenerateResponseError = (flashcardsGenerateResponse401 | flashcardsGenerateResponse403 | flashcardsGenerateResponse422) & {
+  headers: Headers;
+};
+
+export type flashcardsGenerateResponse = (flashcardsGenerateResponseSuccess | flashcardsGenerateResponseError)
+
+export const getFlashcardsGenerateUrl = () => {
+
+
+
+
+  return `/api/flashcards/generate`
+}
+
+/**
+ * @summary Queues AI flashcard generation from pasted notes or uploaded lecture slides
+ */
+export const flashcardsGenerate = async (generateFlashcardsRequest?: GenerateFlashcardsRequest, options?: RequestInit): Promise<flashcardsGenerateResponse> => {
+    const formData = new FormData();
+if(generateFlashcardsRequest?.notes !== undefined && generateFlashcardsRequest.notes !== null) {
+ formData.append(`notes`, generateFlashcardsRequest.notes);
+ }
+if(generateFlashcardsRequest?.file !== undefined && generateFlashcardsRequest.file !== null) {
+ formData.append(`file`, generateFlashcardsRequest.file);
+ }
+if(generateFlashcardsRequest?.name !== undefined && generateFlashcardsRequest.name !== null) {
+ formData.append(`name`, generateFlashcardsRequest.name);
+ }
+
+  const res = await fetch(getFlashcardsGenerateUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: flashcardsGenerateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as flashcardsGenerateResponse
 }
 
 

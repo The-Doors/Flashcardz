@@ -19,6 +19,7 @@ import {
 	decksShow,
 	decksStore,
 	decksUpdate,
+	flashcardsGenerate,
 	jobsShow,
 	quizletImport,
 	type Rating,
@@ -118,6 +119,29 @@ export async function importQuizletSet(source: string) {
 	if (response.status !== 202)
 		throw new Error(
 			response.data.message || "Could not start the Quizlet import. Try again.",
+		);
+	return response.data;
+}
+
+export type FlashcardGenerationInput = {
+	notes?: string;
+	file?: File;
+	name?: string;
+};
+
+export async function generateFlashcards({
+	notes,
+	file,
+	name,
+}: FlashcardGenerationInput) {
+	const response = await flashcardsGenerate(
+		{ notes: notes?.trim() || null, file, name: name?.trim() || null },
+		await authorizedRequest(),
+	);
+	if (response.status !== 202)
+		throw new Error(
+			response.data.message ||
+				"Could not start flashcard generation. Try again.",
 		);
 	return response.data;
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\DeckController;
+use App\Http\Controllers\FlashcardGenerationController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\QuizletController;
 use App\Http\Controllers\ReviewController;
@@ -28,6 +29,7 @@ Route::middleware('optional-auth:api')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('quizlet/import', [QuizletController::class, 'store'])->name('quizlet.import');
+    Route::post('flashcards/generate', [FlashcardGenerationController::class, 'store'])->middleware('throttle:10,1')->name('flashcards.generate');
     Route::get('jobs/{job}', [JobController::class, 'show'])->whereNumber('job')->name('jobs.show');
     Route::get('reviews/activity', [ReviewController::class, 'activity'])->name('reviews.activity');
     Route::apiResource('reviews', ReviewController::class)->only(['index', 'store']);

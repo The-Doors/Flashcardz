@@ -100,21 +100,27 @@ jobs:
         uses: appleboy/ssh-action@v1.2.0
         env:
           OPENWEBUI_API_KEY: ${{ secrets.OPENWEB_API_KEY }}
+          # Override either with a repository variable of the same name.
+          OPENWEBUI_URL: ${{ vars.OPENWEBUI_URL || 'https://api.anthropic.com/v1/chat/completions' }}
+          OPENWEBUI_MODEL: ${{ vars.OPENWEBUI_MODEL || 'claude-haiku-5-5' }}
         with:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
-          envs: GHCR_OWNER,IMAGE_TAG,OPENWEBUI_API_KEY
+          envs: GHCR_OWNER,IMAGE_TAG,OPENWEBUI_API_KEY,OPENWEBUI_URL,OPENWEBUI_MODEL
           command_timeout: 20m
           script: |
             set -eu
             cd ~/my-app
-            # Sync the AI key from the GitHub secret into .env so manual compose runs keep it too.
-            if [ -n "${OPENWEBUI_API_KEY:-}" ]; then
-              touch .env
-              sed -i '/^OPENWEBUI_API_KEY=/d' .env
-              printf 'OPENWEBUI_API_KEY=%s\n' "$OPENWEBUI_API_KEY" >> .env
-            fi
+            # Sync AI settings into .env so manual compose runs keep them too; empty values leave .env alone.
+            touch .env
+            for name in OPENWEBUI_URL OPENWEBUI_MODEL OPENWEBUI_API_KEY; do
+              value="$(printenv "$name" || true)"
+              if [ -n "$value" ]; then
+                sed -i "/^${name}=/d" .env
+                printf '%s=%s\n' "$name" "$value" >> .env
+              fi
+            done
             # Bootstrap Supabase manually once; regular app releases never upgrade it.
             bash supabase/production/compose.sh config --quiet
             bash supabase/production/compose.sh exec -T db pg_isready -U postgres

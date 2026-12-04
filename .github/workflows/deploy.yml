@@ -98,15 +98,23 @@ jobs:
 
       - name: Deploy to Ubuntu VM
         uses: appleboy/ssh-action@v1.2.0
+        env:
+          OPENWEBUI_API_KEY: ${{ secrets.OPENWEB_API_KEY }}
         with:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
-          envs: GHCR_OWNER,IMAGE_TAG
+          envs: GHCR_OWNER,IMAGE_TAG,OPENWEBUI_API_KEY
           command_timeout: 20m
           script: |
             set -eu
             cd ~/my-app
+            # Sync the AI key from the GitHub secret into .env so manual compose runs keep it too.
+            if [ -n "${OPENWEBUI_API_KEY:-}" ]; then
+              touch .env
+              sed -i '/^OPENWEBUI_API_KEY=/d' .env
+              printf 'OPENWEBUI_API_KEY=%s\n' "$OPENWEBUI_API_KEY" >> .env
+            fi
             # Bootstrap Supabase manually once; regular app releases never upgrade it.
             bash supabase/production/compose.sh config --quiet
             bash supabase/production/compose.sh exec -T db pg_isready -U postgres

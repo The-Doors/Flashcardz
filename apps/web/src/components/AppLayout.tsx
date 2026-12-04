@@ -16,7 +16,6 @@ import { useNavigate } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
 	Compass,
-	GraduationCap,
 	Layers,
 	LogOut,
 	Moon,
@@ -88,7 +87,6 @@ type SideBarProps = {
 const NAV_ITEMS: NavItem[] = [
 	{ id: "community", label: "Community", icon: Compass },
 	{ id: "create", label: "Create", icon: PlusSquare },
-	{ id: "tutorial", label: "Tutorial", icon: GraduationCap },
 	{ id: "groups", label: "Groups", icon: Users },
 ];
 

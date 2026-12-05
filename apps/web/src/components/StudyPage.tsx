@@ -151,11 +151,7 @@ export default function StudyPage({ setId }: { setId: number }) {
 						</Stack>
 					) : reachedEndOfSet ? (
 						<Stack align="center" gap={16} mt={40} ta="center">
-							<Title order={1}>You reached the end of the set</Title>
-							<Text c="dimmed">
-								Your progress is saved. Cards you're still learning will come
-								back the next time you study.
-							</Text>
+							<Title order={1}>You reached the end of the set!</Title>
 							<Group justify="center" gap={10}>
 								<Button
 									type="button"

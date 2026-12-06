@@ -15,7 +15,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
-import { FaGoogle } from "react-icons/fa";
+import GoogleAuthButton from "../components/GoogleAuthButton";
 import { supabase } from "../lib/supabase";
 
 export const Route = createFileRoute("/login")({
@@ -49,24 +49,6 @@ function LoginPage() {
 			password,
 		});
 		if (!signInError) window.location.assign("/auth-callback");
-		if (signInError) showError(signInError.message);
-	}
-
-	async function signInWithGoogle() {
-		if (!supabase) {
-			showError(
-				"Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.",
-			);
-			return;
-		}
-
-		const { error: signInError } = await supabase.auth.signInWithOAuth({
-			provider: "google",
-			options: {
-				redirectTo: `${window.location.origin}/auth-callback`,
-			},
-		});
-
 		if (signInError) showError(signInError.message);
 	}
 
@@ -108,14 +90,7 @@ function LoginPage() {
 								New here? <Link to="/signup">Create an account</Link>
 							</Text>
 							<Divider label="Or continue with" labelPosition="center" />
-							<Button
-								variant="default"
-								fullWidth
-								onClick={signInWithGoogle}
-								leftSection={<FaGoogle />}
-							>
-								Continue with Google
-							</Button>
+							<GoogleAuthButton />
 						</Stack>
 						<Image src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/James_D._Rolfe.jpg/250px-James_D._Rolfe.jpg" />
 					</SimpleGrid>

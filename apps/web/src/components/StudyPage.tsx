@@ -43,13 +43,9 @@ export default function StudyPage({ setId }: { setId: number }) {
 	const [error, setError] = useState<string | null>(null);
 	const [revealed, setRevealed] = useState(false);
 	const [saving, setSaving] = useState(false);
-	const [keepPracticing, setKeepPracticing] = useState(false);
 	const shownAt = useRef(0);
-	const studiedIds = useRef(new Set<number>());
-	const sessionSize = useRef<number | null>(null);
 
 	const showQueue = (next: StudyQueue) => {
-		sessionSize.current ??= next.ready;
 		setQueue(next);
 		setRevealed(false);
 		setError(null);
@@ -75,7 +71,6 @@ export default function StudyPage({ setId }: { setId: number }) {
 		setSaving(true);
 		try {
 			await reviewCard(setId, queue.card, rating, Date.now() - shownAt.current);
-			studiedIds.current.add(queue.card.id);
 			void queryClient.invalidateQueries({
 				queryKey: [STUDY_ACTIVITY_QUERY_KEY],
 			});
@@ -91,13 +86,6 @@ export default function StudyPage({ setId }: { setId: number }) {
 		setSaving(false);
 	};
 
-	// Cards the user is still learning keep coming back, so mark the end of the first pass.
-	const reachedEndOfSet =
-		!keepPracticing &&
-		!!queue?.card &&
-		studiedIds.current.has(queue.card.id) &&
-		studiedIds.current.size >= (sessionSize.current ?? Infinity);
-
 	const finishButton = (
 		<Button
 			renderRoot={(props) => (
@@ -110,7 +98,7 @@ export default function StudyPage({ setId }: { setId: number }) {
 
 	return (
 		<AppLayout active="home">
-			<PageLayout>
+			<PageLayout size={1100}>
 				<Group justify="space-between" gap={16}>
 					<Button
 						renderRoot={(props) => (
@@ -125,14 +113,14 @@ export default function StudyPage({ setId }: { setId: number }) {
 					>
 						Back to set
 					</Button>
-					{queue?.card && !reachedEndOfSet && (
+					{queue?.card && (
 						<Text c="dimmed" size="sm">
 							{queue.remaining} left
 						</Text>
 					)}
 				</Group>
 
-				<Stack gap={24} maw={640} w="100%" mx="auto">
+				<Stack gap={24}>
 					{error ? (
 						<PageMessage role="alert">{error}</PageMessage>
 					) : !queue ? (
@@ -149,27 +137,6 @@ export default function StudyPage({ setId }: { setId: number }) {
 							</Text>
 							{finishButton}
 						</Stack>
-					) : reachedEndOfSet ? (
-						<Stack align="center" gap={16} mt={40} ta="center">
-							<Title order={1}>You reached the end of the set</Title>
-							<Text c="dimmed">
-								Your progress is saved. Cards you're still learning will come
-								back the next time you study.
-							</Text>
-							<Group justify="center" gap={10}>
-								<Button
-									type="button"
-									variant="default"
-									onClick={() => {
-										setKeepPracticing(true);
-										shownAt.current = Date.now();
-									}}
-								>
-									Keep practicing
-								</Button>
-								{finishButton}
-							</Group>
-						</Stack>
 					) : (
 						<>
 							<Paper
@@ -177,11 +144,11 @@ export default function StudyPage({ setId }: { setId: number }) {
 								withBorder
 								radius={12}
 								p={{ base: 20, xs: 32 }}
-								mih={260}
+								mih={{ base: 280, xs: 380 }}
 								ta="center"
 								fz={18}
 							>
-								<Stack gap={20} justify="center" mih={194}>
+								<Stack gap={20} justify="center" mih={{ base: 238, xs: 314 }}>
 									<CardText text={queue.card.front} />
 									{revealed && (
 										<>

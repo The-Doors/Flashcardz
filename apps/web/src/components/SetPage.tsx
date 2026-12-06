@@ -59,7 +59,7 @@ export default function SetPage({ setId }: { setId: number }) {
 
 	return (
 		<AppLayout active="home">
-			<PageLayout>
+			<PageLayout size={1100}>
 				<Group justify="space-between" gap={16}>
 					<Button
 						variant="default"

@@ -2,6 +2,7 @@ import {
 	Alert,
 	Anchor,
 	Button,
+	Divider,
 	Modal,
 	PasswordInput,
 	Stack,
@@ -9,6 +10,7 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { type FormEvent, useState } from "react";
+import GoogleAuthButton from "./GoogleAuthButton";
 import type { AuthMode, SignInPayload, SignUpPayload } from "./types";
 
 type AuthModalProps = {
@@ -193,6 +195,12 @@ export default function AuthModal({
 					</Button>
 				</Stack>
 			</form>
+			{!isUsername && (
+				<>
+					<Divider my="md" label="Or continue with" labelPosition="center" />
+					<GoogleAuthButton disabled={submitting} />
+				</>
+			)}
 			{!isUsername && (
 				<Text c="dimmed" ta="center" mt={18}>
 					{isSignUp ? "Already have an account?" : "New to FlashCardz?"}{" "}

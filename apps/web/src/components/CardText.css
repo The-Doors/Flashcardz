@@ -1,26 +1,60 @@
 .sp-text {
 	min-width: 0;
 	overflow-wrap: anywhere;
+	overflow-x: auto;
 }
-.sp-text p {
-	margin: 0 0 8px;
+
+.sp-text > :first-child {
+	margin-top: 0;
 }
-.sp-text ul {
-	margin: 0 0 8px;
-	padding-left: 20px;
-}
+
 .sp-text > :last-child {
 	margin-bottom: 0;
 }
 
+.sp-text :is(ul, ol) {
+	width: fit-content;
+	margin-inline: auto;
+	padding-inline-start: 1.5em;
+	text-align: start;
+}
+
 .sp-text code {
-	padding: 1px 5px;
-	border-radius: 4px;
-	background: var(--panel-hover);
 	font-size: 0.9em;
 }
 
-.sp-text ul {
-	display: inline-block;
-	text-align: left;
+.sp-text :not(pre) > code {
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--panel-hover);
+}
+
+.sp-text pre {
+	padding: 12px;
+	overflow-x: auto;
+	border-radius: 4px;
+	background: var(--panel-hover);
+	text-align: start;
+}
+
+.sp-text blockquote {
+	margin-inline: 0;
+	padding-inline-start: 12px;
+	border-inline-start: 3px solid var(--border);
+	text-align: start;
+}
+
+.sp-text table {
+	margin-inline: auto;
+	border-collapse: collapse;
+}
+
+.sp-text :is(th, td) {
+	padding: 4px 8px;
+	border: 1px solid var(--border);
+}
+
+.sp-text img {
+	max-width: 100%;
+	height: auto;
 }

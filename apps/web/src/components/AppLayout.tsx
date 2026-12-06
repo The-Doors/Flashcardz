@@ -16,7 +16,6 @@ import { useNavigate } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
 	Compass,
-	GraduationCap,
 	Layers,
 	LogOut,
 	Moon,
@@ -24,9 +23,7 @@ import {
 	PanelLeftOpen,
 	PlusSquare,
 	Search,
-	Settings,
 	Sun,
-	User,
 	Users,
 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
@@ -50,7 +47,7 @@ import "./AppLayout.css";
 
 type Theme = "dark" | "light";
 type NavItem = {
-	id: "community" | "create" | "tutorial" | "groups";
+	id: "community" | "create" | "groups";
 	label: string;
 	icon: LucideIcon;
 };
@@ -72,14 +69,14 @@ type TopBarProps = {
 	theme: Theme;
 	onToggleTheme: () => void;
 	onSearch?: (query: string) => void;
-	onNavigate: (id: NavId) => void;
+	onNavigate: (id: "home") => void;
 	user?: UserInfo;
 	onLogout?: () => void;
 	onOpenAuth: (mode: AuthMode) => void;
 };
 type SideBarProps = {
 	active: NavId;
-	onNavigate: (id: NavId) => void;
+	onNavigate: (id: NavItem["id"]) => void;
 	collapsed: boolean;
 	onToggleCollapsed: () => void;
 	activity?: ActivityData;
@@ -88,18 +85,14 @@ type SideBarProps = {
 const NAV_ITEMS: NavItem[] = [
 	{ id: "community", label: "Community", icon: Compass },
 	{ id: "create", label: "Create", icon: PlusSquare },
-	{ id: "tutorial", label: "Tutorial", icon: GraduationCap },
 	{ id: "groups", label: "Groups", icon: Users },
 ];
 
-const NAV_PATHS: Record<NavId, string> = {
+const NAV_PATHS = {
 	home: "/",
 	community: "/community",
 	create: "/create",
-	tutorial: "/tutorial",
 	groups: "/groups",
-	settings: "/settings",
-	profile: "/profile",
 };
 
 /* ------------------------------------------------------------------ */
@@ -187,7 +180,7 @@ function TopBar({
 				{user ? (
 					<Menu position="bottom-end" width={220}>
 						<Menu.Target>
-							<UnstyledButton aria-label="User settings">
+							<UnstyledButton aria-label="Account menu">
 								<Avatar
 									src={user.avatarUrl}
 									alt=""
@@ -210,18 +203,6 @@ function TopBar({
 									</Text>
 								)}
 							</Menu.Label>
-							<Menu.Item
-								leftSection={<User size={16} aria-hidden="true" />}
-								onClick={() => onNavigate("profile")}
-							>
-								Profile
-							</Menu.Item>
-							<Menu.Item
-								leftSection={<Settings size={16} aria-hidden="true" />}
-								onClick={() => onNavigate("settings")}
-							>
-								Settings
-							</Menu.Item>
 							<Menu.Divider />
 							<Menu.Item
 								leftSection={<LogOut size={16} aria-hidden="true" />}
@@ -266,7 +247,7 @@ function SideBar({
 		id,
 		label,
 		icon: Icon,
-	}: NavItem | { id: "settings"; label: string; icon: LucideIcon }) => (
+	}: NavItem) => (
 		<UnstyledButton
 			key={id}
 			className={`fc-nav-item ${active === id ? "active" : ""}`}
@@ -290,7 +271,6 @@ function SideBar({
 			<StudyHeatmap activity={activity} />
 
 			<div className="fc-sidebar-bottom">
-				{renderItem({ id: "settings", label: "Settings", icon: Settings })}
 				<UnstyledButton
 					className="fc-nav-item fc-collapse"
 					onClick={onToggleCollapsed}
@@ -339,7 +319,7 @@ export default function AppLayout({
 	const [collapsed, setCollapsed] = useState(false);
 	const [authMode, setAuthMode] = useState<AuthMode | null>(null);
 
-	const handleNavigate = (id: NavId) => {
+	const handleNavigate = (id: keyof typeof NAV_PATHS) => {
 		if (onNavigate) {
 			onNavigate(id);
 			return;

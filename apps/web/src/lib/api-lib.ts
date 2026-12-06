@@ -70,10 +70,9 @@ export type SetDetails = {
 
 export type StudyCard = CardSides & { latestReviewId: number | null };
 
-/** `card` is null when nothing can be studied right now; `ready` counts cards studyable now. */
+/** `card` is null when nothing can be studied right now. */
 export type StudyQueue = {
 	remaining: number;
-	ready: number;
 	card: StudyCard | null;
 };
 
@@ -264,7 +263,6 @@ export async function loadStudyQueue(setId: number): Promise<StudyQueue> {
 	const next = page.data.find((card) => card.can_review);
 	return {
 		remaining: page.total,
-		ready: page.total - page.data.filter((card) => !card.can_review).length,
 		card: next
 			? {
 					...parseCard(next.id, next.content),

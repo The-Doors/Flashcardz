@@ -102,10 +102,6 @@ export default function QuizletImportModal({
 		>
 			<form onSubmit={submit} noValidate>
 				<Stack>
-					<Text size="sm" c="dimmed">
-						Import a Quizlet set into a new private flashcard set. Your imported
-						set will open when it is ready.
-					</Text>
 					<TextInput
 						data-autofocus
 						label="Quizlet set link"

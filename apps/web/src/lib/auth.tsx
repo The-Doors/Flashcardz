@@ -1,3 +1,4 @@
+import { notifications } from "@mantine/notifications";
 import type { Session } from "@supabase/supabase-js";
 import {
 	createContext,
@@ -53,8 +54,12 @@ async function signUp({ username, email, password }: SignUpPayload) {
 		},
 	});
 	if (error) throw new Error(error.message);
-	if (!data.session)
-		throw new Error("Check your email to confirm your account.");
+	if (!data.session) {
+		notifications.show({
+			color: "blue",
+			message: "Check your email to confirm your account.",
+		});
+	}
 }
 
 export async function signInWithGoogle() {

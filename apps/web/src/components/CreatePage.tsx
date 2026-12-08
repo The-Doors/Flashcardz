@@ -358,7 +358,6 @@ export default function CreatePage({
 									checked={isPrivate}
 									onChange={(e) => setIsPrivate(e.target.checked)}
 									label="Keep this set private"
-									description="Public sets can be found and viewed by anyone. Only you can see private sets."
 								/>
 							</Stack>
 						</Paper>

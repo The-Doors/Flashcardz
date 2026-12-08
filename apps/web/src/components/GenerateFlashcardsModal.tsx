@@ -116,9 +116,7 @@ export default function GenerateFlashcardsModal({
 			<form onSubmit={submit} noValidate>
 				<Stack>
 					<Text size="sm" c="dimmed">
-						Upload lecture slides or paste your notes. AI will turn them into a
-						new private flashcard set that opens when it is ready. Review the
-						generated cards for accuracy.
+						Upload lecture slides or paste your notes.
 					</Text>
 					<SegmentedControl
 						value={source}
